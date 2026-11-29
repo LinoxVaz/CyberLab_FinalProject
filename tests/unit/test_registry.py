@@ -203,3 +203,33 @@ def test_unknown_subject_not_notified(public):
     n = RecordingNotifier(t)
     asyncio.run(run_scenario(t, [{"t": 0, "event": "revoke", "subject": "nobody"}], _cfg_t0(), n, rec))
     assert n.calls == [] and rec.named("scenario_event_invalid")
+
+
+# ---------------------------------------------------------------------------
+# P6: S-suite subjects
+# ---------------------------------------------------------------------------
+def test_table_s_authorizes_topicbind_and_knows_guest(public):
+    t = AuthzTable.from_config(_cfg("S"), public)
+    assert t.is_authorized("sub-topicbind", 0)
+    assert "sub-topicbind" in {e.subject for e in t.members(0)}
+    for epoch in (0, 5):
+        assert not t.is_authorized("sub-unauthorized", epoch)
+        assert "sub-unauthorized" not in {e.subject for e in t.members(epoch)}
+    assert t.entry("sub-unauthorized").role == "guest"
+
+
+def test_s_subjects_only_in_s(public):
+    t = AuthzTable.from_config(_cfg("E0"), public)
+    assert t.entry("sub-topicbind") is None and t.entry("sub-unauthorized") is None
+
+
+def test_authorized_reports_guest_role_without_wrap_pub(public, tmp_path):
+    log = EventLog(tmp_path / "registry.jsonl", "r1", "registry", "registry")
+    app = create_app(AuthzTable.from_config(_cfg("S"), public), log,
+                     cn_getter=lambda request: request.headers.get("x-test-cn"))
+    with TestClient(app) as client:
+        r = client.get("/authorized", params={"subject": "sub-unauthorized", "epoch": 0},
+                       headers={"x-test-cn": "abe-authority"}).json()
+        assert r == {"authorized": False, "role": "guest", "wrap_pub": None}
+        members = client.get("/members", params={"epoch": 0}, headers={"x-test-cn": "gk-server"})
+        assert "sub-unauthorized" not in {m["subject"] for m in members.json()}

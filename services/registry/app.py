@@ -8,6 +8,11 @@ E1: the registry applies the scenario's authorization events at ``t0 + t`` (spec
 ``revoke`` takes effect at once and at request time: the subject is refused for every epoch and
 leaves the member lists (DECISIONS P3). The table is updated *before* the active key service is
 notified (``POST /notify/revoked``), retried with a stable ``notification_id``.
+
+S (spec §9): ``sub-topicbind`` is an authorized subscriber (the fresh receiver for the moved-
+topic test). ``sub-unauthorized`` is a known *guest*: never authorized and never a member, for
+every approach. ``/authorized`` reports its role, so the CP-ABE authority can issue it a user
+key without the TELEMETRY attribute (S2: decryption fails for missing attributes).
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ from services.http import ABE_URL, GK_URL, KAS_URL, client_cn
 KEY_SERVICES = frozenset({"gk-server", "kas", "abe-authority"})
 KEY_SERVICE_URL = {"gk": GK_URL, "kas": KAS_URL, "abe": ABE_URL}
 POOL_PREFIX = "sub-authorized-"
+GUEST_ROLE = "guest"
 
 
 @dataclass
@@ -41,6 +47,8 @@ class Entry:
     revoked: bool = False
 
     def valid_at(self, epoch: int) -> bool:
+        if self.role == GUEST_ROLE:  # known identity, never authorized for telemetry
+            return False
         if self.revoked:  # revocation is decided at request time, for every epoch
             return False
         return self.authorized_from_epoch <= epoch and (
@@ -59,6 +67,8 @@ class AuthzTable:
                      if d.is_dir() and d.name.startswith(POOL_PREFIX)]
         if cfg.experiment == "E1":
             subjects.append(("sub-revoked", "subscriber"))
+        if cfg.experiment == "S":
+            subjects += [("sub-topicbind", "subscriber"), ("sub-unauthorized", GUEST_ROLE)]
         entries = [Entry(s, role, (public_dir / s / "wrap.pub").read_text(encoding="utf-8"))
                    for s, role in subjects]
         return cls(entries)
@@ -190,9 +200,11 @@ def create_app(table: AuthzTable, log: EventLog, cn_getter=client_cn,
     async def authorized(request: Request, subject: str, epoch: int):
         cn = _require_key_service(request)
         ok = table.is_authorized(subject, epoch)
-        e = table.entry(subject) if ok else None
-        body = {"authorized": ok, "role": e.role if e else None,
-                "wrap_pub": e.wrap_pub_pem if e else None}
+        e = table.entry(subject)
+        # role: authorized subjects, and guests (so the ABE authority can recognise them);
+        # wrap_pub only when authorized.
+        role = e.role if e is not None and (ok or e.role == GUEST_ROLE) else None
+        body = {"authorized": ok, "role": role, "wrap_pub": e.wrap_pub_pem if ok else None}
         return _reply(body, cn, "/authorized")
 
     return app

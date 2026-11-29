@@ -27,7 +27,7 @@ def test_identities_map():
     ids = identities(2)
     assert ids["sub-authorized"] == ["sub-authorized-0", "sub-authorized-1"]
     for name in ("mosquitto", "registry", "gk-server", "abe-authority", "kas", "publisher",
-                 "sub-revoked", "sub-unauthorized", "rogue", "archive", "late-joiner"):
+                 "sub-revoked", "sub-unauthorized", "sub-topicbind", "rogue", "archive", "late-joiner"):
         assert ids[name] == [name]
 
 

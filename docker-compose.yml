@@ -165,6 +165,103 @@ services:
       - ./runs/${RUN_ID}/scenario.yaml:/config/scenario.yaml:ro
       - ./results/${RUN_ID}:/results
 
+  # --- S-suite (spec §9) -------------------------------------------------------------
+  # Never authorized (a registry "guest"): requests keys and tries to decrypt (S2).
+  sub-unauthorized:
+    profiles: ["s"]
+    <<: *app
+    cpus: ${CPUS_SUB_UNAUTHORIZED:-1.0}
+    environment:
+      <<: *app-env
+      ROLE: subscriber
+      CONTAINER: sub-unauthorized
+    networks: [data-net, control-net]
+    depends_on:
+      mosquitto: {condition: service_started}
+      registry: {condition: service_started}
+      gk-server: {condition: service_started, required: false}
+      kas: {condition: service_started, required: false}
+      abe-authority: {condition: service_started, required: false}
+    volumes:
+      - ./runs/${RUN_ID}/pki/sub-unauthorized:/pki/self:ro
+      - ./runs/${RUN_ID}/pki/public/publisher:/pki/publishers/publisher:ro
+      - ./runs/${RUN_ID}/config.yaml:/config/config.yaml:ro
+      - ./runs/${RUN_ID}/scenario.yaml:/config/scenario.yaml:ro
+      - ./results/${RUN_ID}:/results
+
+  # Authorized fresh receiver for the moved-topic test (S3): subscribes only to the topic the
+  # rogue moves a valid message to, so the copy reaches decryption (topic AAD).
+  sub-topicbind:
+    profiles: ["s"]
+    <<: *app
+    cpus: ${CPUS_SUB_TOPICBIND:-1.0}
+    environment:
+      <<: *app-env
+      ROLE: subscriber
+      CONTAINER: sub-topicbind
+      SUBSCRIPTION: telemetry/moved
+    networks: [data-net, control-net]
+    depends_on:
+      mosquitto: {condition: service_started}
+      registry: {condition: service_started}
+      gk-server: {condition: service_started, required: false}
+      kas: {condition: service_started, required: false}
+      abe-authority: {condition: service_started, required: false}
+    volumes:
+      - ./runs/${RUN_ID}/pki/sub-topicbind:/pki/self:ro
+      - ./runs/${RUN_ID}/pki/public/publisher:/pki/publishers/publisher:ro
+      - ./runs/${RUN_ID}/config.yaml:/config/config.yaml:ro
+      - ./runs/${RUN_ID}/scenario.yaml:/config/scenario.yaml:ro
+      - ./results/${RUN_ID}:/results
+
+  # Active adversary + broker's-eye recorder. data-net ONLY: it never reaches a key service.
+  # Its capture holds raw payloads (the tls_only canary), so it goes to runs/, not results/.
+  rogue:
+    profiles: ["s"]
+    <<: *app
+    cpus: ${CPUS_ROGUE:-1.0}
+    environment:
+      <<: *app-env
+      ROLE: rogue
+      CONTAINER: rogue
+      CAPTURE_DIR: /capture
+    networks: [data-net]
+    depends_on:
+      mosquitto: {condition: service_started}
+    volumes:
+      - ./runs/${RUN_ID}/pki/rogue:/pki/self:ro
+      - ./runs/${RUN_ID}/config.yaml:/config/config.yaml:ro
+      - ./runs/${RUN_ID}/scenario.yaml:/config/scenario.yaml:ro
+      - ./runs/${RUN_ID}/capture:/capture
+      - ./results/${RUN_ID}:/results
+
+  # --- E2 hooks (spec §11): reserved, stub entrypoints only ---------------------------
+  archive:
+    profiles: ["e2"]
+    <<: *app
+    cpus: ${CPUS_ARCHIVE:-1.0}
+    environment:
+      <<: *app-env
+      ROLE: stub
+      CONTAINER: archive
+    networks: [data-net]
+    volumes:
+      - ./runs/${RUN_ID}/config.yaml:/config/config.yaml:ro
+      - ./results/${RUN_ID}:/results
+
+  late-joiner:
+    profiles: ["e2"]
+    <<: *app
+    cpus: ${CPUS_LATE_JOINER:-1.0}
+    environment:
+      <<: *app-env
+      ROLE: stub
+      CONTAINER: late-joiner
+    networks: [data-net, control-net]
+    volumes:
+      - ./runs/${RUN_ID}/config.yaml:/config/config.yaml:ro
+      - ./results/${RUN_ID}:/results
+
 networks:
   data-net:
     internal: true

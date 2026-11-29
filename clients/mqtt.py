@@ -17,13 +17,13 @@ class MqttConnection:
     """One paho client with mTLS, auto-reconnect, and `connected` / `subscribed` events."""
 
     def __init__(self, client_id: str, identity_dir: Path, on_connect_extra=None,
-                 on_event=None) -> None:
+                 on_event=None, clean_session: bool = True) -> None:
         self.connected = threading.Event()
         self.subscribed = threading.Event()
         self._on_connect_extra = on_connect_extra
         self._on_event = on_event or (lambda event, **fields: None)
         c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id,
-                        protocol=mqtt.MQTTv311, clean_session=True)
+                        protocol=mqtt.MQTTv311, clean_session=clean_session)
         c.tls_set_context(client_ssl_context(identity_dir))
         c.max_inflight_messages_set(1000)
         c.max_queued_messages_set(0)  # unlimited local queue

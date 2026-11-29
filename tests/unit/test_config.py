@@ -102,3 +102,19 @@ def test_denial_backoff_default_and_validation():
     assert RunConfig(**BASE).denial_backoff_s == 1.0
     with pytest.raises(ValueError, match="denial_backoff_s"):
         RunConfig(**BASE, denial_backoff_s=-1)
+
+
+def test_untrusted_parties_never_on_control_net():
+    """Spec §2/§5.1: the broker and the rogue reach no key service; the rogue mounts no
+    public material of other identities and no PKI but its own."""
+    from pathlib import Path
+
+    compose = yaml.safe_load((Path(__file__).parents[2] / "docker-compose.yml").read_text())
+    svc = compose["services"]
+    assert svc["mosquitto"]["networks"] == ["data-net"]
+    assert svc["rogue"]["networks"] == ["data-net"]
+    pki_mounts = [v for v in svc["rogue"]["volumes"] if "/pki/" in v]
+    assert pki_mounts == ["./runs/${RUN_ID}/pki/rogue:/pki/self:ro"]
+    assert svc["sub-topicbind"]["environment"]["SUBSCRIPTION"] == "telemetry/moved"
+    for name in ("sub-unauthorized", "sub-topicbind", "rogue"):
+        assert svc[name]["profiles"] == ["s"], name

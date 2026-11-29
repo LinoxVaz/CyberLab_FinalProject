@@ -4,6 +4,10 @@ Issues each authorized subscriber an AC17 user key for ``{TELEMETRY, MV<member_v
 ``member_version`` changes only on revocation: the authority then issues new user keys to every
 remaining member (never to the revoked one) and the publisher re-encapsulates under the new
 policy. Periodic DEK rotation is done by the publisher alone and issues no user keys.
+
+S2: a *guest* (known to the registry, never authorized) gets one user key for
+``{GUEST, MV<member_version>}`` on request, which never satisfies ``(TELEMETRY and MV<mv>)``.
+Guests are not members: revocation re-issues never include them.
 """
 from __future__ import annotations
 
@@ -57,6 +61,22 @@ class Authority:
         self._emit("userkeys_issued", member_version=mv, n=len(subjects), duration_ns=total_ns,
                    bytes=total_bytes, reason=reason)
         self.issued_version = mv
+        async with self.changed:
+            self.changed.notify_all()
+
+    async def issue_guest(self, subject: str) -> None:
+        """Idempotent: one guest key per subject for the current issued member_version."""
+        async with self.changed:
+            await self.changed.wait_for(lambda: self.issued_version >= 0)
+        mv = self.issued_version
+        if mv in self._user_keys.get(subject, {}):
+            return
+        t = time.perf_counter_ns()
+        key = abe.dumps(abe.scheme().keygen(self.pk, self._msk, abe.guest_attributes_for(mv)))
+        self._user_keys.setdefault(subject, {})[mv] = key
+        self._emit("crypto_op", op="abe_keygen", duration_ns=time.perf_counter_ns() - t,
+                   bytes=len(key), subject=subject, member_version=mv, guest=True)
+        self._emit("guest_key_issued", subject=subject, member_version=mv)
         async with self.changed:
             self.changed.notify_all()
 

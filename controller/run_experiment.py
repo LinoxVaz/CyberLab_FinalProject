@@ -30,6 +30,7 @@ from common.config import (  # noqa: E402
     load_config,
     load_scenario,
 )
+from common.s_suite import INJECT_EVENT  # noqa: E402
 from controller.stats_sampler import PROJECT_LABEL, SERVICE_LABEL, StatsSampler  # noqa: E402
 
 PROJECT = "ztt"
@@ -42,9 +43,19 @@ def make_run_id(cfg_fields: dict, now: dt.datetime) -> str:
     return f"{cfg_fields['experiment']}-{cfg_fields['approach']}-{now:%Y%m%dT%H%M%S}".lower()
 
 
+def with_default_events(cfg: RunConfig, scenario: list[dict]) -> list[dict]:
+    """An S run needs at least one rogue ``inject`` event; without one, inject once halfway
+    through the measured window (after warm-up, so the rogue has captured messages)."""
+    if cfg.experiment != "S" or any(e.get("event") == INJECT_EVENT for e in scenario):
+        return list(scenario)
+    t = round(cfg.warmup_s + (cfg.duration_s - cfg.warmup_s) / 2, 3)
+    return [*scenario, {"t": t, "event": INJECT_EVENT}]
+
+
 def prepare_run(repo_root: Path, cfg: RunConfig, scenario: list[dict]) -> Path:
     run_dir = Path(repo_root) / "runs" / cfg.run_id
-    for sub in ("pki", "mosquitto-data"):
+    # capture/: the rogue's raw broker view (S1a). It holds payloads, so it is not in results/.
+    for sub in ("pki", "mosquitto-data", "capture"):
         (run_dir / sub).mkdir(parents=True, exist_ok=True)
     (Path(repo_root) / "results" / cfg.run_id).mkdir(parents=True, exist_ok=True)
     dump_config(cfg, run_dir / "config.yaml")
@@ -91,6 +102,7 @@ IMAGES = ("ztt-app:latest", "eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6
 class RunResult:
     run_id: str
     exit_codes: dict[str, int] = field(default_factory=dict)
+    security: list[dict] | None = None  # S runs: the rows written to security.csv
 
     @property
     def ok(self) -> bool:
@@ -122,8 +134,8 @@ def _docker_info(client) -> dict:
             "os": info.get("OperatingSystem"), "cgroup_version": info.get("CgroupVersion")}
 
 
-CLIENT_SERVICES = ("publisher", "sub-authorized", "sub-revoked", "sub-unauthorized", "rogue",
-                   "archive", "late-joiner")
+CLIENT_SERVICES = ("publisher", "sub-authorized", "sub-revoked", "sub-unauthorized", "sub-topicbind",
+                   "rogue", "archive", "late-joiner")
 
 
 def _service_containers(client) -> list:
@@ -143,6 +155,7 @@ def run(cfg: RunConfig, scenario: list[dict], repo_root: Path = REPO_ROOT,
     import docker
 
     client = docker.from_env()
+    scenario = with_default_events(cfg, scenario)
     run_dir = prepare_run(repo_root, cfg, scenario)
     results_dir = Path(repo_root) / "results" / cfg.run_id
     env = compose_env(cfg)
@@ -175,6 +188,10 @@ def run(cfg: RunConfig, scenario: list[dict], repo_root: Path = REPO_ROOT,
         (results_dir / "compose.log").write_text((logs.stdout or "") + (logs.stderr or ""),
                                                  encoding="utf-8")
         compose(["down", "-v", "--remove-orphans"], env, check=False, repo_root=repo_root)
+    if cfg.experiment == "S":  # after `stop`: mosquitto writes mosquitto.db when it exits
+        from controller import security
+        result.security = security.evaluate(cfg.run_id, cfg.approach, run_dir, results_dir)
+        security.write_csv(result.security, results_dir / "security.csv")
     return result
 
 
@@ -208,6 +225,9 @@ def main(argv: list[str] | None = None) -> int:
         compose(["build"], compose_env(cfg), capture=False)
     result = run(cfg, scenario, startup_margin_s=args.startup_margin)
     sys.stdout.write(f"{result.run_id}: {'OK' if result.ok else 'FAILED'} {result.exit_codes}\n")
+    if result.security is not None:
+        from controller.security import summary
+        sys.stdout.write(f"security.csv: {summary(result.security)}\n")
     return 0 if result.ok else 1
 
 

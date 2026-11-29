@@ -176,3 +176,57 @@ def test_member_reconnecting_during_reissue_gets_its_new_key():
     assert first["member_version"] == 0 and first["key"]
     assert second["member_version"] == 1 and second["key"]
     assert v == {"member_version": 1}
+
+
+# ---------------------------------------------------------------------------
+# P6: S2 guest keys (decryption fails for a missing attribute)
+# ---------------------------------------------------------------------------
+class GuestAuthz(FakeAuthz):
+    async def __call__(self, subject, epoch):
+        if subject == "guest1":
+            return {"authorized": False, "role": "guest", "wrap_pub": None}
+        return await super().__call__(subject, epoch)
+
+
+def test_guest_key_lacks_telemetry_and_fails_policy():
+    a, rec = _authority()
+    asyncio.run(a.issue_guest("guest1"))
+    asyncio.run(a.issue_guest("guest1"))  # idempotent
+    guest_ops = [f for f in rec.ops("abe_keygen") if f.get("guest")]
+    assert len(guest_ops) == 1 and guest_ops[0]["subject"] == "guest1"
+    uk = abe.loads(a.user_key("guest1"))
+    assert "TELEMETRY" not in uk["attr_list"] and "MV0" in uk["attr_list"]
+    pk = abe.loads(a.pk_bytes)
+    _, ct = abe.encapsulate(pk, 0)
+    with pytest.raises(abe.AbeDenied):
+        abe.decapsulate(pk, uk, abe.ct_from_bytes(abe.ct_to_bytes(ct), 0), 0)
+
+
+def test_guest_never_reissued_on_revocation():
+    a, rec = _authority()
+    asyncio.run(a.issue_guest("guest1"))
+    asyncio.run(a.revoke("m2", "n1"))
+    (issued,) = [f for e, f in rec.events if e == "userkeys_issued" and f["reason"] == "revocation"]
+    assert issued["n"] == 2 and a.user_key("guest1") is None
+
+
+def test_guest_routes(tmp_path):
+    a, _ = _authority()
+    log = EventLog(tmp_path / "abe.jsonl", "r1", "abe-authority", "abe-authority")
+    app = create_app(a, log, GuestAuthz(), cn_getter=lambda r: r.headers.get("x-test-cn"))
+    with TestClient(app) as c:
+        h = {"x-test-cn": "guest1"}
+        assert c.get("/params", headers=h).status_code == 200
+        assert c.get("/version/stream", headers=h).status_code == 403
+        assert c.get("/params", headers={"x-test-cn": "rogue"}).status_code == 403
+
+    async def first_event():
+        await a.issue_guest("guest1")
+        gen = userkey_events(a, "guest1", lambda e, **f: None)
+        ev = json.loads((await gen.__anext__())["data"])
+        await gen.aclose()
+        return ev
+
+    ev = asyncio.run(first_event())
+    assert ev["member_version"] == 0
+    assert "TELEMETRY" not in abe.loads(base64.b64decode(ev["key"]))["attr_list"]

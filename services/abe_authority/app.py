@@ -1,8 +1,9 @@
 """abe-authority HTTP API (mTLS; the caller is the client-certificate CN).
 
-GET  /params           public parameters (any authorized subject).
+GET  /params           public parameters (any authorized subject, or a guest).
 GET  /userkey/stream   SSE for authorized subscribers: first the caller's user key for the
                        current member_version, then one per revocation bump (push, like GK).
+                       A guest (S2) gets a key without the TELEMETRY attribute.
 GET  /version/stream   SSE for the publisher: first the current member_version, then bumps.
 POST /notify/revoked   from the registry only: bump member_version once per notification_id
                        and re-issue keys to the remaining members.
@@ -26,6 +27,7 @@ from services.http import REGISTRY_URL, ServiceClient, client_cn
 
 Authorize = Callable[[str, int], Awaitable[dict]]
 REGISTRY_CN = "registry"
+GUEST_ROLE = "guest"
 
 
 async def userkey_events(authority: Authority, cn: str, emit):
@@ -79,7 +81,9 @@ def create_app(authority: Authority, log: EventLog, authorize: Authorize, cn_get
 
     app = FastAPI(lifespan=lifespan)
 
-    async def _require(request: Request, role: str | None) -> str:
+    async def _require(request: Request, role: str | None,
+                       allow_guest: bool = False) -> tuple[str, bool]:
+        """(cn, is_guest). Guests pass only where ``allow_guest`` is set."""
         cn = cn_getter(request)
         if cn is None:
             raise HTTPException(status_code=403)
@@ -87,25 +91,29 @@ def create_app(authority: Authority, log: EventLog, authorize: Authorize, cn_get
             decision = await authorize(cn, authority.member_version)
         except Exception:
             raise HTTPException(status_code=503)
+        if allow_guest and not decision.get("authorized") and decision.get("role") == GUEST_ROLE:
+            return cn, True
         if not decision.get("authorized") or (role is not None and decision.get("role") != role):
             raise HTTPException(status_code=403)
-        return cn
+        return cn, False
 
     @app.get("/params")
     async def params(request: Request):
-        cn = await _require(request, None)
+        cn, _ = await _require(request, None, allow_guest=True)
         data = json.dumps({"pk": base64.b64encode(authority.pk_bytes).decode()}).encode()
         log.emit("ctrl_bytes", direction="out", bytes=len(data), peer=cn, path="/params")
         return Response(data, media_type="application/json")
 
     @app.get("/userkey/stream")
     async def userkey_stream(request: Request):
-        cn = await _require(request, "subscriber")
+        cn, guest = await _require(request, "subscriber", allow_guest=True)
+        if guest:
+            await authority.issue_guest(cn)
         return EventSourceResponse(userkey_events(authority, cn, log.emit))
 
     @app.get("/version/stream")
     async def version_stream(request: Request):
-        cn = await _require(request, "publisher")
+        cn, _ = await _require(request, "publisher")
         return EventSourceResponse(version_events(authority, cn, log.emit))
 
     @app.post("/notify/revoked", status_code=204)

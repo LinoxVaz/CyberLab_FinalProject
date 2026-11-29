@@ -47,3 +47,19 @@ def test_compose_env_cpu_limits():
     assert env["CPUS_SUB_AUTHORIZED"] == "2.0"
     assert env["CPUS_PUBLISHER"] == "1.0"
     assert env["CPUS_MOSQUITTO"] == "1.0"
+
+
+def test_s_run_gets_default_inject_event():
+    from controller.run_experiment import with_default_events
+
+    cfg = _cfg(experiment="S", duration_s=30, warmup_s=10)
+    assert with_default_events(cfg, []) == [{"t": 20.0, "event": "inject"}]
+    own = [{"t": 12, "event": "inject"}]
+    assert with_default_events(cfg, own) == own
+    assert with_default_events(_cfg(), []) == []
+
+
+def test_prepare_run_creates_capture_dir(tmp_path):
+    run_dir = prepare_run(tmp_path, _cfg(), [])
+    assert (run_dir / "capture").is_dir()
+    assert not (tmp_path / "results" / "e0-tls_only-t" / "capture").exists()

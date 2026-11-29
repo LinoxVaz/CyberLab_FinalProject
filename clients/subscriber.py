@@ -23,7 +23,8 @@ SUBSCRIPTION = "telemetry/#"
 
 class LogicalSubscriber:
     def __init__(self, cfg: RunConfig, container: str, logical_id: str, identity_dir: Path,
-                 results_dir: Path, conn_factory=MqttConnection) -> None:
+                 results_dir: Path, conn_factory=MqttConnection,
+                 subscription: str = SUBSCRIPTION) -> None:
         self.log = EventLog(results_dir / f"{container}-{logical_id}.jsonl", cfg.run_id,
                             container, ROLE)
         self.channel = KeyChannel(self.log.emit)
@@ -34,7 +35,7 @@ class LogicalSubscriber:
         self._tasks: set[asyncio.Task] = set()
         qos = cfg.qos
         self.conn = conn_factory(logical_id, identity_dir,
-                                 on_connect_extra=lambda c: c.subscribe(SUBSCRIPTION, qos=qos),
+                                 on_connect_extra=lambda c: c.subscribe(subscription, qos=qos),
                                  on_event=self.log.emit)
         self.conn.client.on_message = self._on_message
 
@@ -85,10 +86,12 @@ class LogicalSubscriber:
         self.log.close()
 
 
-async def _main(cfg: RunConfig, container: str, results_dir: Path, identity_root: Path) -> None:
+async def _main(cfg: RunConfig, container: str, results_dir: Path, identity_root: Path,
+                subscription: str = SUBSCRIPTION) -> None:
     loop = asyncio.get_running_loop()
     logical_ids = sorted(p.name for p in identity_root.iterdir() if p.is_dir())
-    members = [LogicalSubscriber(cfg, container, lid, identity_root / lid, results_dir)
+    members = [LogicalSubscriber(cfg, container, lid, identity_root / lid, results_dir,
+                                 subscription=subscription)
                for lid in logical_ids]
     for m in members:
         m.bind(loop)
@@ -105,5 +108,6 @@ async def _main(cfg: RunConfig, container: str, results_dir: Path, identity_root
             await m.stop()
 
 
-def run(cfg: RunConfig, container: str, results_dir: Path, identity_root: Path) -> None:
-    asyncio.run(_main(cfg, container, results_dir, identity_root))
+def run(cfg: RunConfig, container: str, results_dir: Path, identity_root: Path,
+        subscription: str = SUBSCRIPTION) -> None:
+    asyncio.run(_main(cfg, container, results_dir, identity_root, subscription))

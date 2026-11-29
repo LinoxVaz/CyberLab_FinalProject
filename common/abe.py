@@ -51,6 +51,12 @@ def attributes_for(mv: int) -> list[str]:
     return ["TELEMETRY", f"MV{mv}"]
 
 
+def guest_attributes_for(mv: int) -> list[str]:
+    """S2 (spec §9): a known but unauthorized subject holds a real AC17 key that satisfies only
+    half of the policy (MV<mv>, no TELEMETRY), so decapsulation fails for a missing attribute."""
+    return ["GUEST", f"MV{mv}"]
+
+
 # Serialization: CBOR with group elements stored UNCOMPRESSED. charm's objectToBytes compresses
 # points, and decompressing one MNT224 G2 element costs ~13 ms (an AC17 ciphertext has three),
 # which would be measured as "decapsulation" on the hot path. Uncompressed parsing is ~0.01 ms.

@@ -28,8 +28,8 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 SERVICE_CONTAINERS = ("mosquitto", "registry", "gk-server", "abe-authority", "kas")
-CLIENT_CONTAINERS = ("publisher", "sub-revoked", "sub-unauthorized", "rogue", "archive",
-                     "late-joiner")
+CLIENT_CONTAINERS = ("publisher", "sub-revoked", "sub-unauthorized", "sub-topicbind", "rogue",
+                     "archive", "late-joiner")
 BROKER = "mosquitto"
 POOL = "sub-authorized"
 VALIDITY = dt.timedelta(days=30)

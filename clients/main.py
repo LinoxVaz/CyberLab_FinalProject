@@ -23,7 +23,22 @@ def main() -> int:
         publisher.run(cfg, container, results_dir, IDENTITY_ROOT)
     elif role == "subscriber":
         from clients import subscriber
-        subscriber.run(cfg, container, results_dir, IDENTITY_ROOT)
+        subscriber.run(cfg, container, results_dir, IDENTITY_ROOT,
+                       subscription=os.environ.get("SUBSCRIPTION", subscriber.SUBSCRIPTION))
+    elif role == "rogue":
+        from clients import rogue
+        from common.config import load_scenario
+        scenario_path = Path(os.environ.get("SCENARIO_PATH", "/config/scenario.yaml"))
+        scenario = load_scenario(scenario_path) if scenario_path.exists() else []
+        rogue.run(cfg, container, results_dir, IDENTITY_ROOT, scenario,
+                  Path(os.environ.get("CAPTURE_DIR", "/capture")))
+    elif role == "stub":  # E2 placeholders (spec §11): reserved services, no behaviour yet
+        from common.eventlog import EventLog
+        log = EventLog(results_dir / f"{container}.jsonl", cfg.run_id, container, role)
+        log.start()
+        log.emit("started")
+        log.emit("stopped")
+        log.close()
     else:
         raise SystemExit(f"unknown ROLE {role!r}")
     return 0

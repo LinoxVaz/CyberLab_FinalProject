@@ -15,7 +15,8 @@ EXPERIMENTS = ("E0", "E1", "S", "E2")
 # Every docker-compose service; cpu_limits keys must be one of these (fairness rule 2).
 KNOWN_SERVICES = (
     "init-pki", "mosquitto", "registry", "gk-server", "abe-authority", "kas", "publisher",
-    "sub-authorized", "sub-revoked", "sub-unauthorized", "rogue", "archive", "late-joiner",
+    "sub-authorized", "sub-revoked", "sub-unauthorized", "sub-topicbind", "rogue", "archive",
+    "late-joiner",
 )
 # run_id becomes host paths and bind mounts; telemetry.MIN_PAYLOAD_BYTES assumes <= 64 chars.
 RUN_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")

@@ -153,4 +153,17 @@ python controller/run_experiment.py --approach kas --experiment E1 --scenario sc
 
 The registry logs `revoked`, the key service logs `revocation_notified`, and `sub-revoked-sub-revoked.jsonl` shows what the revoked subscriber could still decrypt.
 
+S (security validation) needs no scenario file. The rogue injects its attacks once, halfway through the measured window; add `- {t: 20, event: inject}` entries to choose the time yourself:
+
+```bash
+python controller/run_experiment.py --approach gk --experiment S --set duration_s=30
+```
+
+The controller prints a summary and writes `results/<run_id>/security.csv`, one row per check:
+- **S1:** no canary in the rogue's capture of the broker, in `mosquitto.db`, or in any result file. For `tls_only` the canary must be present (positive control).
+- **S2:** `sub-unauthorized` decrypts nothing, and the approach's own refusal is visible.
+- **S3:** every injected message (replay, bit flips, modified headers, forged or re-signed, truncated, moved to another topic) is rejected with the expected reason.
+
+`tls_only` S2/S3 rows are `INFO`, because the baseline accepts those attacks. The rogue's raw capture stays in `runs/<run_id>/capture/`, outside `results/`, because for `tls_only` it contains the canary.
+
 A `gk` run also writes `registry.jsonl` and `gk-server.jsonl` (rotations, wrap costs, acks, control-plane bytes); a `kas` run writes `kas.jsonl` (epochs, every key request with its decision and duration, wraps); an `abe` run writes `abe-authority.jsonl` (setup, user-key generation) and the clients log `abe_encap` / `abe_decap`.

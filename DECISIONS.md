@@ -55,7 +55,7 @@ Each entry: **decision** — reason. Grouped by phase.
 - **`cpu_limits` keys must be known compose services** (`common.config.KNOWN_SERVICES`, shared with the controller). A typo would otherwise silently fall back to 1.0 and break fairness rule 2. A unit test keeps the list in sync with `pki.identities` and `docker-compose.yml`.
 - **Connection events:** `connect_timeout`, `connect_failed` and `disconnected` are logged. If the publisher is not connected by t0, it keeps publishing into paho's local queue, and those messages are sent after it connects.
 - **Publisher schedule is anchored at t0, not at loop entry.** A late start therefore shows up as `publish_skipped` events, and the run still ends at `t0 + duration_s`.
-- **Open for P6:** spec §9 S1(b) expects the `tls_only` canary in `mosquitto.db`. With clean sessions and no retained telemetry, the broker persists no payloads, so that positive control needs a persistent-session (offline) subscriber or a redefinition. To decide before P6.
+- **Spec §9 S1(b) and `mosquitto.db`:** with clean sessions and no retained telemetry, the broker persists no payloads, so the `tls_only` positive control would find nothing. **Resolved in P6** by an offline persistent-session subscriber (see P6).
 - **Deferred to the phases that use them:**
   - the registry and key services (P2b–P4)
   - `sub-revoked` (P5)
@@ -318,3 +318,49 @@ Each entry: **decision** — reason. Grouped by phase.
   - ABE's exposure is its re-issue plus re-encapsulation time: the message decrypted after revocation was published 50 ms after it, before the publisher switched.
   - GK's revoked subscriber ends as `key_unavailable`, because it waits for a push that never comes; KAS and ABE refuse explicitly. This is a property of each approach, not of the pipeline.
 - **E1 runs from the integration tests are named `e1-*`.** P7 still groups runs by `metadata.json` `config.experiment`, never by name.
+
+## P6 — S: security validation suite
+
+- **Three S-only services** (compose profile `s`, the same client image):
+  - `sub-unauthorized` is the pool's subscriber role with its own identity; it subscribes to `telemetry/#`, requests keys and tries to decrypt (S2).
+  - `sub-topicbind` is an **authorized** subscriber that subscribes only to `telemetry/moved` (user decision, 2026-11-29). It is the "fresh receiver" that P2a asked for: it never sees an original, so a valid message moved to its topic passes the signature and replay checks and fails on the topic AAD (`decrypt_failed`). The pool still sees the moved copy as `replay`. The subscriber role gained a `SUBSCRIPTION` variable (default `telemetry/#`) for this.
+  - `rogue` is a new client role on **data-net only**, mounting only its own identity (pinned by `test_untrusted_parties_never_on_control_net`).
+- **Registry in S runs:** `sub-topicbind` is authorized; `sub-unauthorized` is a **guest**: a known identity that is never authorized for any epoch and never in a member list, for every approach. `/authorized` now reports the role of guests (still `authorized: false`, no `wrap_pub`), so the ABE authority can recognise them. GK and KAS look only at `authorized` and `/members`, so for them a guest is simply refused.
+- **S2 for CP-ABE: a guest key without the TELEMETRY attribute** (user decision, 2026-11-29).
+  - The spec expects "ABE decryption fails for missing attributes". A client the authority refuses outright never holds a key and can only time out (`key_unavailable`), which tests authorization, not ABE.
+  - Instead the authority issues a guest one AC17 user key for `{GUEST, MV<member_version>}` (`Authority.issue_guest`, idempotent, logged as `abe_keygen(guest = true)` and `guest_key_issued`). It satisfies only half of `(TELEMETRY and MV<mv>)`, so every decapsulation fails charm's policy check (`abe_decap outcome = denied`, then `key_denied`).
+  - Guests get `/params` and `/userkey/stream`, never `/version/stream`, and are never part of a revocation re-issue.
+- **S2 per approach, as observed** (25 s, 10 Hz):
+  - GK: `/keys/stream` refused with 403; no wrapped key ever received; every message `key_unavailable` after `key_wait_timeout_s`.
+  - KAS: every `POST /key` denied (25 requests in 25 s, held to one per second by the denial backoff).
+  - ABE: 1 guest key, 25 decapsulations, all `denied`.
+- **S1(b): offline persistent session.**
+  - Before t0 the rogue connects a second client, `rogue-offline` (clean_session = false), subscribes to `telemetry/#` at QoS 1 and disconnects.
+  - The broker then queues every telemetry message for that session and writes the queue to `mosquitto.db` when it stops (the controller's `compose stop` sends SIGTERM). The broker configuration is unchanged.
+  - The database is then about 140 KB of payloads instead of 47 empty bytes, so the scan tests what the broker really stores: 253/253 canaries for `tls_only`, 0 for gk, kas and abe.
+- **S1(a): the rogue's capture** (`#`, every message it sees on the broker, the broker's-eye view) is written to `runs/<run_id>/capture/rogue-capture.jsonl`, **not** `results/`.
+  - In `tls_only` it holds the canary, and no result file may (spec §14). Payloads are base64 there; the evaluator decodes them before scanning.
+  - A third S1 check fails if any file in `results/` contains the canary, so S1 cannot pass for the wrong reason.
+- **S3 injection** (`clients/rogue.py`, mutations in `common/tamper.py`):
+  - Triggered by a scenario event `{t, event: inject}` (spec §8, client-side events). The controller adds one at the middle of the measured window when an S run has none (`with_default_events`). The registry logs it as `scenario_event_ignored`.
+  - Each case uses **its own captured message**, so every rejection maps to exactly one case by `(publisher_id, seq)`. Mutations edit the COSE structures with cbor2 and change exactly one thing.
+  - Cases and expected reasons are in `common/s_suite.py`, shared by the rogue and the evaluator:
+
+    | Case | Expected |
+    |---|---|
+    | verbatim replay | `replay` |
+    | ciphertext bit flip, signature bit flip, modified `seq`, modified `kid` | `bad_signature` |
+    | re-signed with the rogue's key as `rogue` | `unknown_publisher` |
+    | signed with the rogue's key, claiming `publisher` | `bad_signature` |
+    | truncated | `malformed` |
+    | moved to `telemetry/moved` | `replay` (pool), `decrypt_failed` (`sub-topicbind`) |
+
+  - Logged as `injected(round, case, topic, publisher_id, seq, bytes)`, never with the payload.
+  - `tls_only` gets the attacks that make sense without an envelope: verbatim replay, a forged plaintext message with `seq = 10^9`, and the moved copy. All are accepted; those rows are `INFO`, not PASS or FAIL.
+- **Evaluation (`controller/security.py`) runs on the host after `compose down`** and writes `results/<run_id>/security.csv` (`run_id, approach, test, case, receiver, expected, observed, result`; `result` is PASS, FAIL or INFO).
+  - An S3 case passes only if **every** receiver in the group rejects that injection exactly once with the expected reason, and never accepts it beyond the original's one legitimate acceptance.
+  - It never raises on unexpected input; anything unexpected becomes a FAIL row. The controller prints a PASS / FAIL / INFO summary.
+- **E2 stubs:** `archive` and `late-joiner` exist under profile `e2`, with a `stub` role that logs `started` and `stopped` and exits (spec §11).
+- **Observed S results** (25 s, 10 Hz, N = 2, rotation 8 s):
+  - gk, kas, abe: 16/16 checks PASS each.
+  - `tls_only`: the S1 canary is present in the capture and in `mosquitto.db` (PASS, the positive control), and every S2/S3 attack is accepted (INFO).
