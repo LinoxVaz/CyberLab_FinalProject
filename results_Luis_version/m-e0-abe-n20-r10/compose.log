@@ -1,0 +1,106 @@
+mosquitto-1  | 1796198733: Info: running mosquitto as user: mosquitto.
+mosquitto-1  | 1796198733: mosquitto version 2.1.4 starting
+mosquitto-1  | 1796198733: Config loaded from /mosquitto/config/mosquitto.conf.
+mosquitto-1  | 1796198733: Bridge support available.
+mosquitto-1  | 1796198733: Persistence support available.
+mosquitto-1  | 1796198733: TLS support available.
+mosquitto-1  | 1796198733: TLS-PSK support available.
+mosquitto-1  | 1796198733: Websockets support available.
+mosquitto-1  | 1796198733: Warning: File /mosquitto/config/acl has world readable permissions. Future versions will refuse to load this file.
+mosquitto-1  | To fix this, use `chmod 0700 /mosquitto/config/acl`.
+mosquitto-1  | 
+mosquitto-1  | 1796198733: Warning: File /mosquitto/config/acl owner is not mosquitto. Future versions will refuse to load this file.To fix this, use `chown mosquitto /mosquitto/config/acl`.
+mosquitto-1  | 
+mosquitto-1  | 1796198733: Warning: File /mosquitto/config/acl group is not mosquitto. Future versions will refuse to load this file.
+mosquitto-1  | 
+mosquitto-1  | 1796198733: Warning: ACL pattern '#' does not contain '%c' or '%u'.
+mosquitto-1  | 1796198733: Plugin builtin-security has registered to receive 'acl-check' events.
+mosquitto-1  | 1796198733: Opening ipv4 listen socket on port 8883.
+mosquitto-1  | 1796198733: Opening ipv6 listen socket on port 8883.
+mosquitto-1  | 1796198733: mosquitto version 2.1.4 running
+mosquitto-1  | 1796198735: New connection from 172.23.0.4:58187 on port 8883.
+mosquitto-1  | 1796198735: New client connected from 172.23.0.4:58187 as publisher (p4, c1, k30, u'publisher').
+mosquitto-1  | 1796198735: Client publisher negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:51821 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:51821 as sub-authorized-0 (p4, c1, k30, u'sub-authorized-0').
+mosquitto-1  | 1796198736: Client sub-authorized-0 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:56313 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:56313 as sub-authorized-1 (p4, c1, k30, u'sub-authorized-1').
+mosquitto-1  | 1796198736: Client sub-authorized-1 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:45997 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:45997 as sub-authorized-10 (p4, c1, k30, u'sub-authorized-10').
+mosquitto-1  | 1796198736: Client sub-authorized-10 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:53169 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:53169 as sub-authorized-11 (p4, c1, k30, u'sub-authorized-11').
+mosquitto-1  | 1796198736: Client sub-authorized-11 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:35853 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:35853 as sub-authorized-12 (p4, c1, k30, u'sub-authorized-12').
+mosquitto-1  | 1796198736: Client sub-authorized-12 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:57557 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:57557 as sub-authorized-13 (p4, c1, k30, u'sub-authorized-13').
+mosquitto-1  | 1796198736: Client sub-authorized-13 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:33823 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:33823 as sub-authorized-14 (p4, c1, k30, u'sub-authorized-14').
+mosquitto-1  | 1796198736: Client sub-authorized-14 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:48703 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:48703 as sub-authorized-15 (p4, c1, k30, u'sub-authorized-15').
+mosquitto-1  | 1796198736: Client sub-authorized-15 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:54825 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:54825 as sub-authorized-16 (p4, c1, k30, u'sub-authorized-16').
+mosquitto-1  | 1796198736: Client sub-authorized-16 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:56229 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:56229 as sub-authorized-17 (p4, c1, k30, u'sub-authorized-17').
+mosquitto-1  | 1796198736: Client sub-authorized-17 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:42335 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:42335 as sub-authorized-18 (p4, c1, k30, u'sub-authorized-18').
+mosquitto-1  | 1796198736: Client sub-authorized-18 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:56391 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:56391 as sub-authorized-19 (p4, c1, k30, u'sub-authorized-19').
+mosquitto-1  | 1796198736: Client sub-authorized-19 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:47393 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:47393 as sub-authorized-2 (p4, c1, k30, u'sub-authorized-2').
+mosquitto-1  | 1796198736: Client sub-authorized-2 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:35867 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:35867 as sub-authorized-3 (p4, c1, k30, u'sub-authorized-3').
+mosquitto-1  | 1796198736: Client sub-authorized-3 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:42949 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:42949 as sub-authorized-4 (p4, c1, k30, u'sub-authorized-4').
+mosquitto-1  | 1796198736: Client sub-authorized-4 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:38883 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:38883 as sub-authorized-5 (p4, c1, k30, u'sub-authorized-5').
+mosquitto-1  | 1796198736: Client sub-authorized-5 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:44683 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:44683 as sub-authorized-6 (p4, c1, k30, u'sub-authorized-6').
+mosquitto-1  | 1796198736: Client sub-authorized-6 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:35237 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:35237 as sub-authorized-7 (p4, c1, k30, u'sub-authorized-7').
+mosquitto-1  | 1796198736: Client sub-authorized-7 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:34467 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:34467 as sub-authorized-8 (p4, c1, k30, u'sub-authorized-8').
+mosquitto-1  | 1796198736: Client sub-authorized-8 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198736: New connection from 172.23.0.3:41083 on port 8883.
+mosquitto-1  | 1796198736: New client connected from 172.23.0.3:41083 as sub-authorized-9 (p4, c1, k30, u'sub-authorized-9').
+mosquitto-1  | 1796198736: Client sub-authorized-9 negotiated TLSv1.3 cipher TLS_AES_256_GCM_SHA384
+mosquitto-1  | 1796198882: Client publisher [172.23.0.4:58187] disconnected.
+mosquitto-1  | 1796198887: Client sub-authorized-0 [172.23.0.3:51821] disconnected.
+mosquitto-1  | 1796198887: Client sub-authorized-1 [172.23.0.3:56313] disconnected.
+mosquitto-1  | 1796198887: Client sub-authorized-10 [172.23.0.3:45997] disconnected.
+mosquitto-1  | 1796198887: Client sub-authorized-11 [172.23.0.3:53169] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-12 [172.23.0.3:35853] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-13 [172.23.0.3:57557] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-14 [172.23.0.3:33823] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-15 [172.23.0.3:48703] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-16 [172.23.0.3:54825] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-17 [172.23.0.3:56229] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-18 [172.23.0.3:42335] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-19 [172.23.0.3:56391] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-2 [172.23.0.3:47393] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-3 [172.23.0.3:35867] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-4 [172.23.0.3:42949] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-5 [172.23.0.3:38883] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-6 [172.23.0.3:44683] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-7 [172.23.0.3:35237] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-8 [172.23.0.3:34467] disconnected.
+mosquitto-1  | 1796198888: Client sub-authorized-9 [172.23.0.3:41083] disconnected.
+mosquitto-1  | 1796198890: mosquitto version 2.1.4 terminating
+mosquitto-1  | 1796198890: Saving in-memory database to /mosquitto/data//mosquitto.db.

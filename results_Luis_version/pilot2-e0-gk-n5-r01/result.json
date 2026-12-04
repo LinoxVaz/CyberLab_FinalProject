@@ -1,0 +1,9 @@
+{
+  "run_id": "pilot2-e0-gk-n5-r01",
+  "exit_codes": {
+    "publisher": 0,
+    "sub-authorized": 0
+  },
+  "ok": true,
+  "finished_ns": 1796161997377533600
+}

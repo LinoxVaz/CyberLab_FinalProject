@@ -1,0 +1,45 @@
+{
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "python": "3.12.0"
+  },
+  "docker": {
+    "version": "28.4.0",
+    "ncpu": 16,
+    "mem_total": 16618176512,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2",
+    "os": "Docker Desktop",
+    "cgroup_version": "1"
+  },
+  "images": {
+    "ztt-app:latest": "sha256:3254330f1079401dcf510886329c2a6de93f36ba70da67ca602859e351658d9f",
+    "eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4"
+  },
+  "t0_ns": 1796165173031220400,
+  "config": {
+    "run_id": "m-e0-tls_only-n50-r01",
+    "approach": "tls_only",
+    "experiment": "E0",
+    "seed": 1,
+    "n_subscribers": 50,
+    "payload_bytes": 256,
+    "rate_hz": 10.0,
+    "qos": 1,
+    "duration_s": 120.0,
+    "warmup_s": 10.0,
+    "drain_s": 5.0,
+    "rotation_period_s": 30.0,
+    "kas_cache_ttl_s": 30.0,
+    "kas_rotate_on_revoke": false,
+    "cpu_limits": {},
+    "topic": "telemetry/s0",
+    "replay_window": 1024,
+    "pending_buffer": 1000,
+    "key_wait_timeout_s": 10.0,
+    "denial_backoff_s": 1.0,
+    "t0_ns": 1796165173031220400
+  },
+  "scenario": []
+}

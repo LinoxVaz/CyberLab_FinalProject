@@ -1,0 +1,14 @@
+run_id,approach,test,expected,observed,pass
+m-s-gk-r02,gk,S1a_capture,canary=0; telemetry records >= published,canary=0 telemetry_records=608 published=600,pass
+m-s-gk-r02,gk,S1b_mosquitto_db,canary=0; parked session; queued >= published,canary=0 queued=608 parked=True published=600,pass
+m-s-gk-r02,gk,S2_unauthorized,accepted=0; no key; refusal evidence; genuine messages key_unavailable,received=555 accepted=0 keys=0 evidence=48 genuine_reasons=['key_unavailable'],pass
+m-s-gk-r02,gk,S3_injections,>0,8,pass
+m-s-gk-r02,gk,S3_ct_bitflip,bad_signature,0:bad_signature 1:bad_signature 2:bad_signature 3:bad_signature 4:bad_signature members=5/5,pass
+m-s-gk-r02,gk,S3_sig_bitflip,bad_signature,0:bad_signature 1:bad_signature 2:bad_signature 3:bad_signature 4:bad_signature members=5/5,pass
+m-s-gk-r02,gk,S3_seq_modified,bad_signature,0:bad_signature 1:bad_signature 2:bad_signature 3:bad_signature 4:bad_signature members=5/5,pass
+m-s-gk-r02,gk,S3_kid_modified,bad_signature,0:bad_signature 1:bad_signature 2:bad_signature 3:bad_signature 4:bad_signature members=5/5,pass
+m-s-gk-r02,gk,S3_resigned_rogue,unknown_publisher,0:unknown_publisher 1:unknown_publisher 2:unknown_publisher 3:unknown_publisher 4:unknown_publisher members=5/5,pass
+m-s-gk-r02,gk,S3_forged_as_publisher,bad_signature,0:bad_signature 1:bad_signature 2:bad_signature 3:bad_signature 4:bad_signature members=5/5,pass
+m-s-gk-r02,gk,S3_moved_topic,replay,0:replay 1:replay 2:replay 3:replay 4:replay members=5/5,pass
+m-s-gk-r02,gk,S3_replay,replay,0:replay 1:replay 2:replay 3:replay 4:replay members=5/5,pass
+m-s-gk-r02,gk,S3_no_extra_accepts,no duplicate or unknown accepted msg_id,ok,pass

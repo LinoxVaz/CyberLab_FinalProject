@@ -1,0 +1,11 @@
+{
+  "run_id": "pilot2-s-tls_only-r01",
+  "exit_codes": {
+    "publisher": 0,
+    "sub-unauthorized": 0,
+    "sub-authorized": 0,
+    "rogue": 0
+  },
+  "ok": true,
+  "finished_ns": 1796163346222453900
+}

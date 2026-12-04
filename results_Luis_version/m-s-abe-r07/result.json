@@ -1,0 +1,11 @@
+{
+  "run_id": "m-s-abe-r07",
+  "exit_codes": {
+    "sub-unauthorized": 0,
+    "sub-authorized": 0,
+    "publisher": 0,
+    "rogue": 0
+  },
+  "ok": true,
+  "finished_ns": 1796189774920408500
+}

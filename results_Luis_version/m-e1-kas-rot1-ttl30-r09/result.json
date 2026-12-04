@@ -1,0 +1,10 @@
+{
+  "run_id": "m-e1-kas-rot1-ttl30-r09",
+  "exit_codes": {
+    "sub-revoked": 0,
+    "publisher": 0,
+    "sub-authorized": 0
+  },
+  "ok": true,
+  "finished_ns": 1796196288900661700
+}

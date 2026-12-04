@@ -1,0 +1,11 @@
+{
+  "run_id": "pilot2-s-abe-r01",
+  "exit_codes": {
+    "sub-authorized": 0,
+    "publisher": 0,
+    "sub-unauthorized": 0,
+    "rogue": 0
+  },
+  "ok": true,
+  "finished_ns": 1796163698066537700
+}

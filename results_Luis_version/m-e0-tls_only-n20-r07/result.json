@@ -1,0 +1,9 @@
+{
+  "run_id": "m-e0-tls_only-n20-r07",
+  "exit_codes": {
+    "sub-authorized": 0,
+    "publisher": 0
+  },
+  "ok": true,
+  "finished_ns": 1796186536255117900
+}

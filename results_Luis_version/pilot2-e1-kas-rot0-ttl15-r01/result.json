@@ -1,0 +1,10 @@
+{
+  "run_id": "pilot2-e1-kas-rot0-ttl15-r01",
+  "exit_codes": {
+    "sub-authorized": 0,
+    "publisher": 0,
+    "sub-revoked": 0
+  },
+  "ok": true,
+  "finished_ns": 1796162649395170000
+}

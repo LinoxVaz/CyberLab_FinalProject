@@ -1,0 +1,5 @@
+run_id,approach,test,expected,observed,pass
+m-s-tls_only-r10,tls_only,S1a_capture,canary>0; telemetry records >= published,canary=600 telemetry_records=600 published=600,pass
+m-s-tls_only-r10,tls_only,S1b_mosquitto_db,canary>0; parked session; queued >= published,canary=600 queued=600 parked=True published=600,pass
+m-s-tls_only-r10,tls_only,S2_unauthorized,n/a (no payload protection),accepted=600,n/a
+m-s-tls_only-r10,tls_only,S3_injections,n/a (no payload protection),-,n/a

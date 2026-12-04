@@ -179,6 +179,11 @@ python controller/run_matrix.py --experiments E0 E1 S --reps 2 --prefix pilot --
   - `bench_summary.csv` (the crypto microbenchmark runs first; skip it with `--no-bench`)
   - `plots/*.png`
 - **Re-analysing** without re-running: `python analysis/analyze.py --prefix m`.
+- **Collected data sets** live in `results_<name>_version/`, one per person who ran the matrix (e.g. `results_Luis_version/`, with its write-up in `ANALYSIS_Luis_version.md`). Keep data sets separate: run ids repeat across machines. To add yours:
+  1. Rename `results/` to `results_<name>_version/` and `runs/` to `runs_<name>_version/`. `runs*` stays ignored: it holds the test PKI's private keys.
+  2. Zip the raw logs into `results_<name>_version/raw_logs_<name>_version.zip`.
+  3. Commit. `.gitignore` keeps `*.jsonl`, `*.bin` and `*.zip` under `results*/` out of git; share the zip outside the repository.
+  4. To re-analyse after unzipping, run it from the repository root: `python analysis/analyze.py --results results_<name>_version --prefix m`.
 - **Crypto microbenchmark** on its own: `docker run --rm -v "$PWD/results/bench:/results/bench" --entrypoint python ztt-app:latest -m bench.crypto_bench`.
 
 ### Adding a key-management approach
